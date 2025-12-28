@@ -1,0 +1,104 @@
+# Implementation Plan: Real-Time Text Replacement (Inpainting)
+# طرح پیاده‌سازی: جایگزینی متن در زمان واقعی (Inpainting)
+
+## 1. Objective (هدف)
+To replace English text on the screen with Persian translation seamlessly. Instead of showing a black box or floating text, the application will:
+1. Capture the screen region.
+2. Detect the exact location of English words.
+3. Erase the English words and reconstruct the background (Inpainting).
+4. Write the Persian text directly onto the reconstructed background.
+5. Display this modified image as an overlay on top of the original game/app.
+
+## 2. Dependencies (پیش‌نیازها)
+We will need to add `opencv-python` for image processing.
+```bash
+pip install opencv-python
+```
+
+## 3. Architecture Changes (تغییرات معماری)
+
+### Current Flow:
+Capture -> OCR (Text) -> Translate -> Show Transparent Window with Text
+
+### New Flow:
+Capture -> OCR (Data/Coordinates) -> Create Mask -> Inpaint (Remove Text) -> Draw Persian on Image -> Show Image in Window
+
+## 4. Detailed Implementation Steps (مراحل دقیق)
+
+### Step A: Advanced OCR Data Extraction
+Instead of `image_to_string`, we use `image_to_data` to get coordinates of every word.
+```python
+# Pseudo-code
+data = pytesseract.image_to_data(image, output_type=Output.DICT)
+n_boxes = len(data['text'])
+for i in range(n_boxes):
+    if int(data['conf'][i]) > 60: # High confidence only
+        (x, y, w, h) = (data['left'][i], data['top'][i], data['width'][i], data['height'][i])
+        # We now know exactly where the English text is
+```
+
+### Step B: Mask Creation (ساخت ماسک)
+We need a black and white "Mask" image where:
+- White pixels = The text we want to remove.
+- Black pixels = The background we want to keep.
+
+To do this accurately:
+1. Create a black canvas.
+2. Draw white rectangles based on OCR coordinates.
+3. (Optional Optimization) Apply a threshold to the original image *inside* those rectangles to select only the letter strokes, not the space between letters. This results in cleaner inpainting.
+
+### Step C: Inpainting (بازسازی پس‌زمینه)
+Use OpenCV's Telea algorithm to fill the white pixels in the mask using colors from neighboring pixels.
+```python
+import cv2
+import numpy as np
+
+# Convert PIL image to OpenCV format
+open_cv_image = np.array(pil_image)
+open_cv_image = open_cv_image[:, :, ::-1].copy() # RGB to BGR
+
+# Create Mask
+mask = np.zeros(open_cv_image.shape[:2], np.uint8)
+# ... draw rectangles on mask ...
+
+# Inpaint
+# radius=3 pixels, method=TELEA
+clean_bg = cv2.inpaint(open_cv_image, mask, 3, cv2.INPAINT_TELEA)
+```
+
+### Step D: Text Composition (نوشتن متن فارسی)
+Now we have `clean_bg` (image without text). We draw the Persian translation onto it using PIL (because PIL handles fonts better than OpenCV).
+1. Convert `clean_bg` back to PIL Image.
+2. Use `ImageDraw` and `arabic_reshaper` to draw Persian text.
+3. Try to center the Persian text exactly where the English text block was.
+
+### Step E: Overlay Rendering (نمایش)
+Instead of a `tk.Label` with text, we use a `tk.Label` with an `Image`.
+The Tkinter window must be exactly the size of the captured region and positioned perfectly over it.
+This creates the illusion that the game's text has changed.
+
+## 5. Challenges & Solutions (چالش‌ها و راه‌حل‌ها)
+
+### Challenge 1: Performance (Lag)
+Inpainting is CPU intensive.
+**Solution:** 
+- Downscale image before processing if region is large.
+- Only inpaint the specific word boxes, not the whole region.
+- Use `cv2.INPAINT_TELEA` (Faster) instead of `cv2.INPAINT_NS`.
+
+### Challenge 2: Background Complexity
+If the background is complex (e.g., a face or detailed texture), inpainting might look like a blurry smudge.
+**Solution:** 
+- This is a limitation of non-AI inpainting. For a translation tool, a slight blur is acceptable as long as the text is readable.
+- Add a slight semi-transparent shadow box behind the Persian text to hide imperfections.
+
+### Challenge 3: Text Alignment
+English is LTR, Persian is RTL. Replacing a short English word with a long Persian phrase might overflow the inpainted box.
+**Solution:**
+- Calculate the bounding box of the *entire sentence* or *line*, not just individual words. Inpaint the whole line strip and write the Persian sentence centered in that strip.
+
+## 6. Future Upgrade (AI Generative Fill)
+In the future, we could replace `cv2.inpaint` with a small GAN model or Stable Diffusion (if GPU is available) to hallucinate perfect backgrounds, but that is currently too slow for real-time translation.
+
+---
+*Plan created on: 2025-12-28*

@@ -1,0 +1,76 @@
+========================================
+ترجمه‌گر لحظه‌ای - راهنمای شروع سریع
+Real-time OCR Translator - Quick Start
+========================================
+
+📌 گام 1: نصب | Installation
+------------------------------------------
+روی یکی از این فایل‌ها دوبار کلیک کنید:
+Double-click one of these files:
+
+✅ install.bat        (نصب ساده | Simple installation)
+✅ install.ps1        (با پشتیبانی فارسی | With Persian support)
+
+
+📌 گام 2: اجرا | Run
+------------------------------------------
+✅ run.bat        (اجرای عادی | Normal run)
+✅ run_as_admin.bat    (اجرا با دسترسی بالا | Run with elevated access)
+
+⚠️ نکته: هر دوی اینها یکسان کار میکنن!
+   Note: Both work the same! No admin needed anymore!
+
+کلید میانبر F8 بدون نیاز به Administrator کار میکنه!
+F8 hotkey works WITHOUT administrator privileges!
+
+
+========================================
+⚠️ نکات مهم | Important Notes
+========================================
+
+1. Tesseract OCR باید نصب باشه!
+   Tesseract OCR must be installed!
+   دانلود: https://github.com/UB-Mannheim/tesseract/wiki
+
+2. کلید میانبر F8 بدون نیاز به دسترسی Administrator کار میکنه!
+   F8 hotkey works without Administrator access!
+
+3. در بازی‌ها، حالت Windowed یا Borderless استفاده کنید
+   For games, use Windowed or Borderless mode (not Fullscreen)
+
+
+========================================
+🎮 راهنمای سریع استفاده | Quick Guide
+========================================
+
+1. انتخاب ناحیه (دکمه سبز)
+   Select Region (green button)
+
+2. تنظیمات - رنگ و شفافیت (دکمه نارنجی)
+   Settings - Colors & Transparency (orange button)
+
+3. شروع ترجمه (دکمه آبی)
+   Start Translation (blue button)
+
+4. کلید F8 برای مخفی/نمایش
+   Press F8 to hide/show overlay
+
+
+========================================
+💡 نکات مفید | Helpful Tips
+========================================
+
+✅ Overlay فقط وقتی ظاهر میشه که متن انگلیسی پیدا بشه
+   Overlay only appears when English text is detected
+
+✅ برای زیرنویس سریع: سرعت 0.5-1 ثانیه
+   For fast subtitles: speed 0.5-1 seconds
+
+✅ رنگ‌های پیشنهادی:
+   Suggested colors:
+   - پس‌زمینه تیره: #000000
+   - متن زرد: #FFFF00
+   - متن سبز: #00FF00
+
+
+موفق باشید! | Good luck!
